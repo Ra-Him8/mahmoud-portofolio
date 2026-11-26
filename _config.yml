@@ -19,3 +19,4 @@ exclude:
   - netlify.toml
   - .gitignore
   - docs/
+  - tests/
