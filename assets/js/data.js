@@ -99,7 +99,7 @@ window.PORTFOLIO_DATA = {
 
   showreel: {
     src:    "videos/web/top_real.mp4",
-    poster: "",
+    poster: "assets/img/poster-top-real.jpg",
     title:  { en: "Start with this one",  ar: "ابدأ بالفيديو ده" },
     sub:    { en: "My best reel — sound on.",
               ar: "أحسن ريل ليا — شغّل الصوت." },
@@ -165,32 +165,32 @@ window.PORTFOLIO_DATA = {
     /* —— NEW: Your real reels —— */
     { id: "r1", title: { en: "Featured Reel #1", ar: "ريل مميز #١" },
       category: "shortform", ratio: "9/16", duration: "0:31",
-      src: "videos/web/top_real.mp4", poster: "",
+      src: "videos/web/top_real.mp4", poster: "assets/img/poster-top-real.jpg",
       tags: ["Reel", "Colour Grade", "Sound Design"] },
 
     { id: "r2", title: { en: "Featured Reel #2", ar: "ريل مميز #٢" },
       category: "shortform", ratio: "9/16", duration: "1:19",
-      src: "videos/web/second-top-real.mp4", poster: "",
+      src: "videos/web/second-top-real.mp4", poster: "assets/img/poster-second-top-real.jpg",
       tags: ["Reel", "Colour Grade", "Beat Sync"] },
 
     { id: "r3", title: { en: "Before & After Reel", ar: "ريل قبل وبعد" },
       category: "shortform", ratio: "9/16", duration: "0:38",
-      src: "videos/web/before-and-after-real.mp4", poster: "",
+      src: "videos/web/before-and-after-real.mp4", poster: "assets/img/poster-before-and-after-real.jpg",
       tags: ["Before & After", "Colour Grade"] },
 
     { id: "r4", title: { en: "Reel #3", ar: "ريل #٣" },
       category: "shortform", ratio: "9/16", duration: "0:38",
-      src: "videos/web/real0.mp4", poster: "",
+      src: "videos/web/real0.mp4", poster: "assets/img/poster-real0.jpg",
       tags: ["Reel", "Motion GFX", "Colour Grade"] },
 
     { id: "r5", title: { en: "Reel #4", ar: "ريل #٤" },
       category: "shortform", ratio: "9/16", duration: "0:31",
-      src: "videos/web/real1.mp4", poster: "",
+      src: "videos/web/real1.mp4", poster: "assets/img/poster-real1.jpg",
       tags: ["Reel", "Sound Design", "Beat Sync"] },
 
     { id: "r6", title: { en: "Reel #5", ar: "ريل #٥" },
       category: "shortform", ratio: "9/16", duration: "0:43",
-      src: "videos/web/real2.mp4", poster: "",
+      src: "videos/web/real2.mp4", poster: "assets/img/poster-real2.jpg",
       tags: ["Reel", "Colour Grade", "Pacing"] },
 
     /* —— Previous projects —— */
