@@ -7,6 +7,27 @@ Open `index.html` and it runs.
 
 # English
 
+## 0. The site is a video app now
+
+Open the link and a reel is already playing, full screen, like TikTok.
+
+* **Swipe up/down** (or scroll, or press the arrow keys) to move between videos.
+* **Tap once** to turn the sound on. Tap again to pause. **Double-tap** for a heart.
+* The buttons down the side: **Ask** opens WhatsApp already naming that video,
+  **Share** sends a link that opens on that exact video.
+* The tabs at the bottom (on a laptop: down the left) hold everything else:
+  **Work** (every video as a grid), **Hire** (contact + the form),
+  **Services** (services, steps, FAQ) and **Me** (profile + about).
+
+The **order of the videos** is the order in admin.html → Projects. Move one up
+and it moves up in the feed. The **Showreel** video always plays first.
+
+> **Covers:** every video now has a cover picture in `assets/img/poster-*.jpg`.
+> If you have unsaved edits in admin.html from before this change, press
+> **Download data.js** once and replace the old file, so the covers are in it.
+> A video with no cover still works: the site shows its own first frame.
+
+
 ## 1. Look at your site
 
 Double-click **`index.html`**.
@@ -278,6 +299,25 @@ to see everything at a glance.
 ---
 
 # بالعربي
+
+## ٠. الموقع بقى تطبيق فيديو
+
+أول ما حد يفتح اللينك، ريل بيشتغل على الشاشة كلها زي تيك توك.
+
+* **اسحب لفوق ولتحت** (أو اعمل سكرول، أو دوس على الأسهم) عشان تنقل بين الفيديوهات.
+* **دوسة واحدة** بتشغّل الصوت. دوسة تانية بتوقّف الفيديو. **دوستين ورا بعض** بيطلعوا قلب.
+* الزراير اللي على الجنب: **اسأل** بتفتح واتساب ومكتوب فيها اسم الفيديو،
+  و**شارك** بتبعت لينك بيفتح على نفس الفيديو بالظبط.
+* التابات اللي تحت (وعلى اللابتوب على الشمال) فيها باقي الموقع:
+  **الشغل** (كل الفيديوهات جنب بعض)، **كلمني** (التواصل والفورم)،
+  **الخدمات** (الخدمات والخطوات والأسئلة) و**عني** (البروفايل).
+
+**ترتيب الفيديوهات** هو نفس الترتيب في admin.html ← Projects. وفيديو الـ **Showreel** دايماً بيشتغل الأول.
+
+> **الصور:** كل فيديو بقى ليه صورة غلاف في `assets/img/poster-*.jpg`.
+> لو عندك تعديلات في admin.html من قبل التغيير ده، دوس **Download data.js** مرة
+> وحط الملف الجديد مكان القديم عشان الصور تبقى فيه.
+
 
 ## ١. تشوف الموقع
 

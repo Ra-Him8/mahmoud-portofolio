@@ -10,12 +10,15 @@
   var lang = 'en';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Merge saved admin edits over the file defaults. */
+  var FC = window.FeedCore;
+
+  /* Merge saved admin edits over the file defaults. A saved copy made before
+     the cover images existed borrows them from data.js by project id. */
   function loadData() {
     var base = window.PORTFOLIO_DATA || {};
     try {
       var saved = localStorage.getItem('mm_portfolio_data');
-      if (saved) return JSON.parse(saved);
+      if (saved) return FC.mergePosters(JSON.parse(saved), base);
     } catch (e) { /* corrupt save — fall back to the file */ }
     return base;
   }
@@ -91,7 +94,19 @@
     arrows:'<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     expand:'<path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     up:    '<path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    tri:   '<path d="M8 5l11 7-11 7V5z" fill="currentColor"/>'
+    tri:   '<path d="M8 5l11 7-11 7V5z" fill="currentColor"/>',
+
+    home:  '<path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+    grid:  '<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/>',
+    plus:  '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    user:  '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4 20.5c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    heartF:'<path d="M12 21s-8.5-5.2-8.5-11.1A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 8.5 3.3C20.5 15.8 12 21 12 21z" fill="currentColor"/>',
+    chat:  '<path d="M12 3.5c4.9 0 8.5 3.4 8.5 7.6s-3.6 7.6-8.5 7.6c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4.3 15 3.5 13.1 3.5 11.1c0-4.2 3.6-7.6 8.5-7.6z" fill="currentColor"/><circle cx="8.3" cy="11.2" r="1.2" fill="#000" opacity=".55"/><circle cx="12" cy="11.2" r="1.2" fill="#000" opacity=".55"/><circle cx="15.7" cy="11.2" r="1.2" fill="#000" opacity=".55"/>',
+    share: '<path d="M13.5 4.5l7 6.6-7 6.6v-4c-5 0-8 1.5-10 5 .7-5.3 3.5-9.4 10-10.3V4.5z" fill="currentColor"/>',
+    vol:   '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    mute:  '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    note:  '<path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="6.8" cy="17.5" r="2.4" fill="currentColor"/><circle cx="16.8" cy="15.5" r="2.4" fill="currentColor"/>',
+    eye:   '<path d="M8 5l11 7-11 7V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
   };
 
   function icon(name, cls) {
@@ -137,7 +152,13 @@
       'form.note': 'Nothing is stored here. This opens WhatsApp with the message ready — you press send.',
       'form.msgHi': 'Hi Mahmoud, this is',
       'empty.filter': 'Nothing in this category yet.',
-      'compare.expand': 'Fullscreen', 'top': 'Back to top'
+      'compare.expand': 'Fullscreen', 'top': 'Back to top',
+      'tab.home': 'Home', 'tab.work': 'Work', 'tab.hire': 'Hire', 'tab.services': 'Services', 'tab.me': 'Me',
+      'feed.forYou': 'For You', 'feed.tapSound': 'Tap for sound', 'feed.like': 'Like',
+      'feed.ask': 'Ask', 'feed.share': 'Share', 'feed.sound': 'Sound', 'feed.copied': 'Link copied',
+      'feed.upNext': 'Up next', 'feed.pinned': 'Start here', 'feed.hire': 'Hire me on WhatsApp',
+      'feed.askMsg': 'Hi Mahmoud! I just watched "{title}" on your portfolio — I\'d like something like it.',
+      'feed.original': 'original edit'
     },
     ar: {
       'nav.showcase': 'قبل وبعد', 'nav.work': 'الشغل', 'nav.services': 'الخدمات',
@@ -175,7 +196,13 @@
       'form.note': 'مفيش حاجة بتتخزن هنا. ده بيفتح واتساب والرسالة جاهزة — وانت اللي بتضغط إرسال.',
       'form.msgHi': 'أهلاً محمود، أنا',
       'empty.filter': 'مفيش حاجة في القسم ده لسه.',
-      'compare.expand': 'ملء الشاشة', 'top': 'للأعلى'
+      'compare.expand': 'ملء الشاشة', 'top': 'للأعلى',
+      'tab.home': 'الرئيسية', 'tab.work': 'الشغل', 'tab.hire': 'كلمني', 'tab.services': 'الخدمات', 'tab.me': 'عني',
+      'feed.forYou': 'لك', 'feed.tapSound': 'دوس عشان تسمع الصوت', 'feed.like': 'عجبني',
+      'feed.ask': 'اسأل', 'feed.share': 'شارك', 'feed.sound': 'الصوت', 'feed.copied': 'اتنسخ اللينك',
+      'feed.upNext': 'اللي بعده', 'feed.pinned': 'ابدأ هنا', 'feed.hire': 'كلمني على واتساب',
+      'feed.askMsg': 'أهلاً محمود! لسه شايف "{title}" في البورتفوليو بتاعك — وعايز حاجة زيه.',
+      'feed.original': 'مونتاج أصلي'
     }
   };
   function s(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
@@ -328,15 +355,15 @@
      ========================================================================== */
   var R = {};
 
-  R.socials = function (el) {
-    var list = DATA.socials || [];
-    el.innerHTML = list.map(function (x) {
+  function socialsHTML() {
+    return (DATA.socials || []).map(function (x) {
       if (!x.url) return '';
       return '<a class="social-btn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"' +
              ' aria-label="' + esc(x.label || x.icon) + '" title="' + esc(x.label || x.icon) + '">' +
              icon(x.icon) + '</a>';
     }).join('');
-  };
+  }
+  R.socials = function (el) { el.innerHTML = socialsHTML(); };
 
   R.stats = function (el) {
     /* no numbers -> hide it, or the empty grid leaves a hairline sliver */
@@ -371,7 +398,7 @@
       if (!btn) return;
       $$('.filter', el).forEach(function (b) { b.classList.toggle('is-on', b === btn); });
       var cat = btn.dataset.cat;
-      var scope = target === 'ba' ? $('[data-render="beforeAfter"]') : $('[data-render="work"]');
+      var scope = target === 'ba' ? $('[data-render="beforeAfter"]') : $('[data-render="grid"]');
       if (!scope) return;
 
       var shown = 0;
@@ -425,107 +452,95 @@
     return c ? t(c.label) : (id || '');
   }
 
-  R.work = function (el) {
-    var list = DATA.work || [];
+  /* A cover for any video. No poster? Let the browser show the video's own
+     early frame (#t=0.5) instead of an empty dark box — this is what keeps
+     videos added later from the control panel looking right. */
+  function coverTag(item, cls) {
+    if (item.poster) {
+      return '<img class="' + cls + '" src="' + esc(item.poster) + '" alt="" loading="lazy" decoding="async">';
+    }
+    if (item.kind === 'embed' || !item.src) {
+      return '<img class="' + cls + '" src="assets/img/poster-1.svg" alt="" loading="lazy" decoding="async">';
+    }
+    return '<video class="' + cls + '" src="' + esc(item.src) + '#t=0.5" muted playsinline preload="metadata"' +
+           ' aria-hidden="true" tabindex="-1"></video>';
+  }
+
+  /* WORK tab: every video as a TikTok-profile grid. Tapping a tile jumps the
+     feed to that video. */
+  R.grid = function (el) {
+    var list = FC.buildFeed(DATA);
     if (!list.length) { hideSection(el); return; }
+    var hoverable = matchMedia('(hover:hover)').matches && !reduced;
 
     el.innerHTML = list.map(function (x, i) {
-      var ratio = x.ratio || '16/9';
-      var isEmbed = isEmbedURL(x.src);
-      var media;
-
-      if (isEmbed || isImage(x.src) || !x.src) {
-        media = '<img src="' + esc(x.poster || 'assets/img/poster-1.svg') + '" alt="' +
-                esc(t(x.title)) + '" loading="lazy" decoding="async">';
-      } else {
-        media = '<video src="' + esc(x.src) + '" poster="' + esc(x.poster || '') +
-                '" muted loop playsinline preload="none"></video>';
-      }
-
-      /* 16:9 pieces get two columns — a long-form edit shown at reel width
-         sells it short. Verticals stay one column. */
-      var wide = ratio === '16/9' ? ' work-card--wide' : '';
-
-      return '<article class="work-card' + wide + '" data-cat-item="' + esc(x.category || 'all') +
-             '" data-reveal style="--d:' + (i % 3 * 90) + 'ms">' +
-               '<button type="button" class="work-card__media" style="aspect-ratio:' + esc(ratio) +
-               '" data-play="' + esc(x.src || '') + '" data-ratio="' + esc(ratio) +
-               '" data-cursor="Play" aria-label="' + esc(t(x.title)) + '">' +
-                 media +
-                 '<span class="work-card__play"><i>' + icon('tri') + '</i></span>' +
-                 (x.duration ? '<span class="work-card__dur">' + esc(x.duration) + '</span>' : '') +
-               '</button>' +
-               '<div class="work-card__body">' +
-                 '<h3 class="work-card__title">' + esc(t(x.title)) + '</h3>' +
-                 '<div class="work-card__tags">' +
-                   (x.tags || []).map(function (tg) { return '<span class="tag">' + esc(tg) + '</span>'; }).join('') +
-                 '</div>' +
-               '</div>' +
-             '</article>';
+      return '<button type="button" class="tile" data-goto="' + esc(x.id) + '" data-cat-item="' +
+             esc(x.category) + '" data-reveal style="--d:' + (i % 8 * 45) + 'ms" aria-label="' + esc(t(x.title)) + '">' +
+               coverTag(x, 'tile__img') +
+               (i === 0 ? '<span class="tile__pin">' + s('feed.pinned') + '</span>' : '') +
+               '<span class="tile__title">' + esc(t(x.title)) + '</span>' +
+               '<span class="tile__meta">' + icon('eye') + esc(x.duration || '') + '</span>' +
+             '</button>';
     }).join('');
 
-    /* preview on hover, pause on leave */
-    $$('.work-card', el).forEach(function (card) {
-      var v = $('video', card);
-      if (!v) return;
-      card.addEventListener('mouseenter', function () {
-        if (!v.src) return;
-        v.preload = 'auto';
-        v.muted = true;               /* browsers refuse to autoplay with sound */
+    if (!hoverable) return;
+    /* preview on hover: a muted clip fades in over the cover */
+    $$('.tile', el).forEach(function (tile, i) {
+      var item = list[i];
+      if (item.kind !== 'video') return;
+      var v = null;
+      tile.addEventListener('mouseenter', function () {
+        if (!v) {
+          v = document.createElement('video');
+          v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+          v.src = item.src;
+          tile.insertBefore(v, tile.children[1]);
+        }
+        tile.classList.add('is-hover');
         var p = v.play(); if (p) p.catch(function () {});
       });
-      /* rewind, so the next hover starts on the hook rather than mid-clip */
-      card.addEventListener('mouseleave', function () {
-        v.pause();
-        try { v.currentTime = 0; } catch (e) {}
+      tile.addEventListener('mouseleave', function () {
+        tile.classList.remove('is-hover');
+        if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
       });
     });
   };
 
-  R.showreel = function (el) {
-    var r = DATA.showreel || {};
-    if (!r.src) { hideSection(el); return; }
+  /* ME tab header: the profile card, like the top of a TikTok profile. */
+  R.profile = function (el) {
+    var p = DATA.profile || {};
     el.innerHTML =
-      '<div class="reel" data-reveal>' +
-        '<button type="button" class="reel__stage" data-play="' + esc(r.src) + '" data-ratio="16/9"' +
-        ' data-cursor="Play" aria-label="' + esc(t(r.title)) + '">' +
-          '<img src="' + esc(r.poster || 'assets/img/poster-3.svg') + '" alt="" loading="lazy" decoding="async">' +
-          '<span class="reel__scrim"></span>' +
-          '<span class="reel__play">' + icon('tri') + '</span>' +
-          (r.duration ? '<span class="reel__time">' + esc(r.duration) + '</span>' : '') +
-        '</button>' +
-        '<div class="reel__meta">' +
-          '<span class="eyebrow">' + s('reel.eyebrow') + '</span>' +
-          '<h2 class="reel__title">' + esc(t(r.title)) + '</h2>' +
-          '<p class="reel__sub">' + esc(t(r.sub)) + '</p>' +
-        '</div>' +
-      '</div>';
+      '<div class="profile__photo" data-reveal><img src="' + esc(p.photo || p.avatar || 'assets/img/avatar.svg') +
+        '" alt="' + esc(t(p.name)) + '" decoding="async"></div>' +
+      '<h1 class="profile__name" data-reveal style="--d:60ms">' + esc(t(p.name)) + '</h1>' +
+      '<div class="profile__role" data-reveal style="--d:110ms">' + esc(t(p.role)) + '</div>' +
+      (p.available ? '<span class="profile__avail" data-reveal style="--d:160ms"><span class="dot"></span>' +
+        esc(t(p.availableText)) + '</span>' : '') +
+      '<p class="profile__bio" data-reveal style="--d:210ms">' + esc(t(p.bio)) + '</p>' +
+      '<div class="profile__loc" data-reveal style="--d:250ms">' + esc(t(p.location)) + '</div>' +
+      '<div class="profile__actions" data-reveal style="--d:290ms">' +
+        '<a class="btn btn--wa" data-wa href="#">' + icon('whatsapp') + '<span>' + s('nav.hire') + '</span></a>' +
+        '<button type="button" class="btn" data-tab-link="work">' + icon('grid') + '<span>' + s('tab.work') + '</span></button>' +
+      '</div>' +
+      '<div class="hero__socials" data-reveal style="--d:330ms">' + socialsHTML() + '</div>';
   };
 
   R.about = function (el) {
     var a = DATA.about || {};
     if (a.show === false) { hideSection(el); return; }
-    var p = DATA.profile || {};
     var paras = t(a.body).split('\n').filter(Boolean)
       .map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
 
     el.innerHTML =
-      '<div class="about" data-reveal>' +
-        '<div class="about__media">' +
-          '<img src="' + esc(p.photo || p.avatar || 'assets/img/avatar.svg') + '" alt="' +
-            esc(t(p.name)) + '" loading="lazy" decoding="async">' +
-          '<span class="about__badge">' + icon('spark') + esc(t(p.role)) + '</span>' +
-        '</div>' +
-        '<div class="about__text">' +
-          '<span class="eyebrow">' + s('about.eyebrow') + '</span>' +
-          '<h2 class="section-title">' + esc(t(a.heading)) + '</h2>' +
-          '<div class="about__body">' + paras + '</div>' +
-          '<ul class="about__points">' +
-            (a.highlights || []).map(function (h) {
-              return '<li>' + icon('check') + '<span>' + esc(t(h)) + '</span></li>';
-            }).join('') +
-          '</ul>' +
-        '</div>' +
+      '<div class="about__text" data-reveal>' +
+        '<span class="eyebrow">' + s('about.eyebrow') + '</span>' +
+        '<h2 class="section-title">' + esc(t(a.heading)) + '</h2>' +
+        '<div class="about__body">' + paras + '</div>' +
+        '<ul class="about__points">' +
+          (a.highlights || []).map(function (h, i) {
+            return '<li data-reveal style="--d:' + (i * 80) + 'ms">' + icon('check') + '<span>' + esc(t(h)) + '</span></li>';
+          }).join('') +
+        '</ul>' +
       '</div>';
   };
 
@@ -698,10 +713,9 @@
   };
 
   function hideSection(el) {
-    var sec = el.closest('.section') || el;
+    /* an empty list hides its whole block in the tab, heading included */
+    var sec = el.closest('.block') || el;
     sec.style.display = 'none';
-    var id = sec.id;
-    if (id) { var link = $('.nav__link[href="#' + id + '"]'); if (link) link.style.display = 'none'; }
   }
 
   /* ==========================================================================
@@ -720,8 +734,7 @@
       el.setAttribute('rel', 'noopener noreferrer');
     });
 
-    var av = $('[data-avail]');
-    if (av) av.style.display = (DATA.profile && DATA.profile.available) ? '' : 'none';
+    $$('[data-icon]').forEach(function (el) { el.innerHTML = icon(el.dataset.icon); });
 
     applySEO();
 
@@ -876,27 +889,9 @@
       var fn = R[el.dataset.render];
       if (fn) fn(el);
     });
+    Feed.render();
     applyBindings();
-    fixHeroCTA();
     observeReveals();
-  }
-
-  /* The hero's second button points at the before/after section, but that
-     section hides itself when there are no raw+graded pairs - so the button
-     would scroll nowhere. Send it to the work grid and relabel it. Swapping
-     the data-i18n key (not just the text) keeps it right after a language
-     switch, because applyBindings re-reads the key. */
-  function fixHeroCTA() {
-    var a = $('.hero a[href="#showcase"]');
-    if (!a) return;
-    var sec = $('#showcase');
-    if (sec && getComputedStyle(sec).display !== 'none') return;
-    a.setAttribute('href', '#work');
-    var label = $('[data-i18n]', a);
-    if (label) {
-      label.setAttribute('data-i18n', 'hero.cta2alt');
-      label.textContent = s('hero.cta2alt');
-    }
   }
 
   function setLang(next) {
@@ -913,7 +908,478 @@
   }
 
   /* ==========================================================================
-     ANIMATION + CHROME
+     TABS — five full-screen panels, like the tab bar of a video app
+     ========================================================================== */
+  var TAB_ORDER = ['home', 'work', 'hire', 'services', 'me'];
+  var currentTab = null;
+
+  function writeHash(h) {
+    try { history.replaceState(null, '', h || (location.pathname + location.search)); } catch (e) {}
+  }
+
+  function showTab(name, opts) {
+    opts = opts || {};
+    if (TAB_ORDER.indexOf(name) < 0) name = 'home';
+    var prev = currentTab;
+    /* slide in from the side you are moving towards; mirrored in Arabic */
+    var dir = prev ? (TAB_ORDER.indexOf(name) >= TAB_ORDER.indexOf(prev) ? 1 : -1) : 0;
+    if (document.documentElement.dir === 'rtl') dir = -dir;
+
+    $$('.panel').forEach(function (p) {
+      var on = p.dataset.panel === name;
+      if (on && prev !== name) {
+        p.style.setProperty('--dir', dir);
+        p.classList.remove('is-active');
+        void p.offsetWidth;                 /* restart the entrance animation */
+      }
+      p.classList.toggle('is-active', on);
+    });
+    $$('.tab').forEach(function (b) {
+      var on = b.dataset.tab === name;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    currentTab = name;
+    Feed.setVisible(name === 'home');
+    if (prev !== name && name !== 'home') {
+      var panel = $('#panel-' + name);
+      if (panel) { panel.scrollTop = 0; replayReveals(panel); }
+    }
+    if (!opts.keepHash) writeHash(name === 'home' ? Feed.hashForCurrent() : '#' + name);
+  }
+
+  function applyHash(hash) {
+    var r = FC.parseHash(hash);
+    if (r.videoId) {
+      showTab('home', { keepHash: true });
+      Feed.goTo(r.videoId, { instant: true });
+      return;
+    }
+    showTab(r.tab || 'home');
+  }
+
+  /* ==========================================================================
+     THE FEED — full-screen vertical videos, one at a time
+     ========================================================================== */
+  var Feed = (function () {
+    var feedEl, chipsEl, upEl;
+    var all = [], items = [], slides = [];
+    var active = -1, cat = 'all';
+    var soundOn = false, visible = true;
+    var io = null, raf = 0;
+    var tapTimer = 0, lastTap = { t: 0, x: 0, y: 0, slide: null };
+
+    function app() { return $('#app'); }
+    function vid(sl) { return sl ? $('video.slide__video', sl) : null; }
+
+    function embedURL(src) {
+      var yt = src.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&rel=0&playsinline=1';
+      var vm = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
+      return null;
+    }
+
+    /* ---------- markup ---------- */
+    function slideHTML(x, i) {
+      var p = DATA.profile || {};
+      var title = esc(t(x.title));
+      var bg = x.poster ? '<div class="slide__bg" style="background-image:url(\'' + esc(x.poster) + '\')"></div>' : '';
+      var media = x.kind === 'embed'
+        ? '<button type="button" class="slide__embed" aria-label="' + title + '">' +
+            coverTag(x, 'slide__cover') + '<b>' + icon('tri') + '</b></button>'
+        : '<video class="slide__video" src="' + esc(x.src) + '"' + (x.poster ? ' poster="' + esc(x.poster) + '"' : '') +
+          ' muted loop playsinline preload="' + (x.poster ? 'none' : 'metadata') + '" disablepictureinpicture></video>';
+      var tags = (x.tags || []).filter(Boolean);
+      var noteSVG = icon('note', 'note');
+
+      return '<article class="slide' + (x.ratio === '16/9' ? ' is-wide' : '') + '" data-i="' + i +
+             '" data-id="' + esc(x.id) + '" aria-label="' + title + '">' +
+        '<div class="slide__frame">' +
+          bg + media +
+          '<div class="slide__shade"></div>' +
+          '<span class="slide__state">' + icon('tri') + '</span>' +
+          '<span class="slide__sound">' + icon('mute') + s('feed.tapSound') + '</span>' +
+          '<div class="slide__caption">' +
+            '<div class="slide__who">@' + esc(t(p.short) || t(p.name)) +
+              '<span class="slide__cat">' + esc(catLabel(x.category)) + '</span></div>' +
+            '<h2 class="slide__title">' + title + '</h2>' +
+            (tags.length ? '<div class="slide__tags">' + tags.map(function (tg) {
+              /* dir=auto: an English #Tag stays "#Tag" inside Arabic text, not "Tag#" */
+              return '<span dir="auto">#' + esc(String(tg).replace(/\s+/g, '')) + '</span>';
+            }).join('') + '</div>' : '') +
+            '<div class="slide__music">' + icon('note') + '<span>' + esc(t(p.name)) + ' · ' + s('feed.original') +
+              (x.duration ? ' · ' + esc(x.duration) : '') + '</span></div>' +
+          '</div>' +
+          (x.kind === 'video' ? '<div class="slide__progress" aria-hidden="true"><i><b></b></i></div>' : '') +
+        '</div>' +
+        '<div class="rail">' +
+          '<a class="rail__me" data-wa href="#" aria-label="' + s('feed.hire') + '">' +
+            '<span class="rail__avatar"><img src="' + esc(p.photo || p.avatar || 'assets/img/avatar.svg') + '" alt=""></span>' +
+            '<span class="rail__plus">' + icon('plus') + '</span></a>' +
+          '<button type="button" class="rail__btn" data-act="like" aria-pressed="false"><i>' + icon('heartF') + '</i><span>' + s('feed.like') + '</span></button>' +
+          '<button type="button" class="rail__btn" data-act="ask"><i>' + icon('chat') + '</i><span>' + s('feed.ask') + '</span></button>' +
+          '<button type="button" class="rail__btn" data-act="share"><i>' + icon('share') + '</i><span>' + s('feed.share') + '</span></button>' +
+          '<button type="button" class="rail__btn rail__sound" data-act="sound" aria-pressed="' + soundOn + '"><i>' +
+            icon(soundOn ? 'vol' : 'mute') + '</i><span>' + s('feed.sound') + '</span>' + noteSVG + noteSVG + noteSVG + '</button>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderChips() {
+      var used = {};
+      all.forEach(function (x) { used[x.category] = true; });
+      var cats = (DATA.categories || []).filter(function (c) { return c.id === 'all' || used[c.id]; });
+      if (!cats.some(function (c) { return c.id === 'all'; })) cats.unshift({ id: 'all' });
+      chipsEl.innerHTML = cats.length < 2 ? '' : cats.map(function (c) {
+        return '<button type="button" class="chip' + (c.id === cat ? ' is-on' : '') + '" data-cat="' + esc(c.id) +
+               '" role="tab" aria-selected="' + (c.id === cat) + '">' +
+               (c.id === 'all' ? s('feed.forYou') : esc(t(c.label))) + '</button>';
+      }).join('');
+    }
+
+    function render() {
+      if (!feedEl) return;
+      var keepId = items[active] ? items[active].id : null;
+      all = FC.buildFeed(DATA);
+      renderChips();
+      items = cat === 'all' ? all : all.filter(function (x) { return x.category === cat; });
+
+      if (io) io.disconnect();
+      cancelAnimationFrame(raf);
+      active = -1;
+
+      if (!items.length) {
+        feedEl.innerHTML = '<div class="slide slide--empty">' + s('empty.filter') + '</div>';
+        slides = []; upEl.innerHTML = '';
+        return;
+      }
+      feedEl.innerHTML = items.map(slideHTML).join('');
+      slides = $$('.slide', feedEl);
+      slides.forEach(wireSlide);
+      updateSoundUI();
+
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio >= 0.6) activate(Number(en.target.dataset.i));
+        });
+      }, { root: feedEl, threshold: [0.6] });
+      slides.forEach(function (sl) { io.observe(sl); });
+
+      var start = keepId ? FC.indexOfId(items, keepId) : 0;
+      scrollToIndex(start < 0 ? 0 : start, true);
+    }
+
+    function wireSlide(sl) {
+      var v = vid(sl);
+      if (!v) return;
+      v.addEventListener('playing', function () { sl.classList.add('is-playing'); sl.classList.remove('is-paused'); });
+      v.addEventListener('pause', function () { sl.classList.remove('is-playing'); });
+
+      /* drag the bar to scrub */
+      var bar = $('.slide__progress', sl);
+      if (!bar) return;
+      function seek(e) {
+        var r = bar.getBoundingClientRect();
+        if (!r.width || !v.duration) return;
+        var ratio = document.documentElement.dir === 'rtl' ? (r.right - e.clientX) / r.width : (e.clientX - r.left) / r.width;
+        v.currentTime = Math.max(0, Math.min(1, ratio)) * v.duration;
+        paint(sl);
+      }
+      bar.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        bar.classList.add('is-seeking');
+        try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+        seek(e);
+      });
+      bar.addEventListener('pointermove', function (e) { if (bar.classList.contains('is-seeking')) seek(e); });
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        bar.addEventListener(ev, function () { bar.classList.remove('is-seeking'); });
+      });
+    }
+
+    /* ---------- playback ---------- */
+    function paint(sl) {
+      var v = vid(sl), b = sl && $('.slide__progress b', sl);
+      if (v && b && v.duration) b.style.width = (v.currentTime / v.duration * 100) + '%';
+    }
+    function tick() {
+      paint(slides[active]);
+      raf = requestAnimationFrame(tick);
+    }
+
+    function play(sl, byUser) {
+      var v = vid(sl);
+      if (!v) return;
+      /* reduced motion: nothing moves until the visitor asks for it */
+      if (reduced && !byUser && !sl.dataset.started) { sl.classList.add('is-paused'); return; }
+      sl.dataset.started = '1';
+      v.muted = !soundOn;
+      var p = v.play();
+      if (p) p.catch(function (err) {
+        /* AbortError = we paused it ourselves (swiped on, changed tab) before
+           it started. That is not the browser refusing sound — ignore it, or
+           one quick jump would mute every video after it. */
+        if ((err && err.name === 'AbortError') || !sl.classList.contains('is-active')) return;
+        /* the browser refused sound — keep the picture moving, ask for a tap */
+        if (!v.muted) {
+          soundOn = false; v.muted = true; updateSoundUI();
+          v.play().catch(function () { sl.classList.add('is-paused'); });
+        } else {
+          sl.classList.add('is-paused');
+        }
+      });
+    }
+
+    function stop(sl) {
+      if (!sl) return;
+      sl.classList.remove('is-active', 'is-playing', 'is-paused');
+      var v = vid(sl);
+      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+      /* an embed keeps playing in the background unless it is removed */
+      var fr = $('iframe', sl);
+      if (fr) fr.remove();
+      var em = $('.slide__embed', sl);
+      if (em) em.style.display = '';
+    }
+
+    function activate(i) {
+      if (i === active || !slides[i]) return;
+      stop(slides[active]);
+      active = i;
+      var sl = slides[i];
+      sl.classList.add('is-active');
+      /* data diet: only this video and the next one may download */
+      slides.forEach(function (x, j) {
+        var v = vid(x);
+        if (v && (j === i || j === i + 1)) v.preload = 'auto';
+      });
+      if (visible) play(sl);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+      renderUpNext();
+      if (currentTab === 'home') writeHash('#v=' + items[i].id);
+    }
+
+    function scrollToIndex(i, instant) {
+      var sl = slides[i];
+      if (!sl) return;
+      feedEl.scrollTo({ top: sl.offsetTop, behavior: (instant || reduced) ? 'auto' : 'smooth' });
+      if (instant) activate(i);
+    }
+
+    function step(d) {
+      if (!slides.length) return;
+      scrollToIndex(Math.max(0, Math.min(slides.length - 1, active + d)), false);
+    }
+
+    function togglePlay() {
+      var sl = slides[active], v = vid(sl);
+      if (!v) return;
+      if (v.paused) { play(sl, true); }
+      else { v.pause(); sl.classList.add('is-paused'); }
+    }
+
+    function updateSoundUI() {
+      var a = app();
+      a.classList.toggle('sound-on', soundOn);
+      a.classList.toggle('needs-sound', !soundOn);
+      $$('.rail__sound', feedEl).forEach(function (b) {
+        b.setAttribute('aria-pressed', String(soundOn));
+        $('i', b).innerHTML = icon(soundOn ? 'vol' : 'mute');
+      });
+    }
+
+    function setSound(on) {
+      soundOn = on;
+      var sl = slides[active], v = vid(sl);
+      if (v) { v.muted = !on; if (on && v.paused) play(sl, true); }
+      updateSoundUI();
+    }
+
+    /* ---------- the little things ---------- */
+    function burst(frame, x, y) {
+      if (reduced) return;
+      var r = frame.getBoundingClientRect();
+      var b = document.createElement('div');
+      b.className = 'burst';
+      b.style.left = (x - r.left) + 'px';
+      b.style.top = (y - r.top) + 'px';
+      var colors = ['#FF3B5C', '#14E0C8', '#FFB020', '#FF6A2B', '#FF3B5C', '#F2F3F7'];
+      var html = icon('heartF');
+      for (var k = 0; k < 6; k++) {
+        var ang = (Math.PI * 2 / 6) * k + Math.random() * 0.5;
+        var dist = 60 + Math.random() * 30;
+        html += '<i style="--x:' + Math.round(Math.cos(ang) * dist) + 'px;--y:' + Math.round(Math.sin(ang) * dist) +
+                'px;--c:' + colors[k] + '"></i>';
+      }
+      b.innerHTML = html;
+      b.style.setProperty('--r', (Math.random() * 30 - 15).toFixed(1) + 'deg');
+      frame.appendChild(b);
+      setTimeout(function () { b.remove(); }, 1000);
+    }
+
+    function like(sl, on) {
+      var btn = $('[data-act="like"]', sl);
+      if (!btn) return;
+      var next = on === undefined ? !btn.classList.contains('is-liked') : on;
+      btn.classList.remove('is-liked');
+      void btn.offsetWidth;
+      btn.classList.toggle('is-liked', next);
+      btn.setAttribute('aria-pressed', String(next));
+    }
+
+    function toast(msg) {
+      var el = $('#toast');
+      el.textContent = msg;
+      el.classList.add('is-on');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { el.classList.remove('is-on'); }, 1800);
+    }
+
+    function ask(item) {
+      var num = String((DATA.contact || {}).whatsapp || '').replace(/\D/g, '');
+      if (!num) { showTab('hire'); return; }
+      var msg = s('feed.askMsg').replace('{title}', t(item.title));
+      window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    }
+
+    function share(item) {
+      var url = location.origin + location.pathname + '#v=' + encodeURIComponent(item.id);
+      var title = t(item.title) + ' — ' + t((DATA.profile || {}).name);
+      if (navigator.share) {
+        navigator.share({ title: title, url: url }).catch(function () {});
+        return;
+      }
+      var done = function () { toast(s('feed.copied')); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { prompt('', url); });
+      } else { prompt('', url); }
+    }
+
+    function renderUpNext() {
+      if (!upEl) return;
+      var n = Math.min(4, items.length - 1);
+      if (n < 1) { upEl.innerHTML = ''; return; }
+      var html = '<div class="upnext__h">' + s('feed.upNext') + '</div>';
+      for (var k = 1; k <= n; k++) {
+        var x = items[(active + k) % items.length];
+        html += '<button type="button" class="upnext__item" data-goto="' + esc(x.id) + '">' +
+                  coverTag(x, 'upnext__img') +
+                  '<span><span class="upnext__t">' + esc(t(x.title)) + '</span>' +
+                  '<span class="upnext__d">' + esc(x.duration || '') + '</span></span></button>';
+      }
+      upEl.innerHTML = html;
+    }
+
+    /* ---------- input ---------- */
+    function onFrameClick(e) {
+      var frame = e.target.closest('.slide__frame');
+      if (!frame || e.target.closest('.slide__progress, .slide__embed, iframe')) return;
+      var sl = frame.parentNode;
+      var now = Date.now();
+      var dbl = lastTap.slide === sl && now - lastTap.t < 300 &&
+                Math.abs(e.clientX - lastTap.x) < 40 && Math.abs(e.clientY - lastTap.y) < 40;
+      lastTap = { t: now, x: e.clientX, y: e.clientY, slide: sl };
+      clearTimeout(tapTimer);
+
+      if (dbl) {                                  /* double-tap: heart */
+        burst(frame, e.clientX, e.clientY);
+        like(sl, true);
+        lastTap.t = 0;
+        return;
+      }
+      tapTimer = setTimeout(function () {         /* single tap */
+        if (!soundOn && !reduced) setSound(true);
+        else togglePlay();
+      }, 260);
+    }
+
+    function onRailClick(e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var sl = btn.closest('.slide');
+      var item = items[Number(sl.dataset.i)];
+      var act = btn.dataset.act;
+      if (act === 'like') like(sl);
+      else if (act === 'ask') ask(item);
+      else if (act === 'share') share(item);
+      else if (act === 'sound') setSound(!soundOn);
+    }
+
+    function onEmbedClick(e) {
+      var btn = e.target.closest('.slide__embed');
+      if (!btn) return;
+      var sl = btn.closest('.slide');
+      var url = embedURL(items[Number(sl.dataset.i)].src);
+      if (!url) return;
+      var fr = document.createElement('iframe');
+      fr.src = url;
+      fr.allow = 'autoplay; fullscreen; picture-in-picture';
+      fr.setAttribute('allowfullscreen', '');
+      $('.slide__frame', sl).appendChild(fr);
+      btn.style.display = 'none';
+    }
+
+    /* one wheel flick = one video, however long the trackpad keeps coasting */
+    function wheelStepper() {
+      var locked = false, lockedAt = 0, lastWheel = 0;
+      feedEl.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) < 4 || e.ctrlKey) return;
+        e.preventDefault();
+        lastWheel = Date.now();
+        if (locked) return;
+        locked = true; lockedAt = lastWheel;
+        step(e.deltaY > 0 ? 1 : -1);
+        (function release() {
+          var now = Date.now();
+          if (now - lastWheel > 180 && now - lockedAt > 450) { locked = false; return; }
+          setTimeout(release, 60);
+        })();
+      }, { passive: false });
+    }
+
+    function init() {
+      feedEl = $('#feed'); chipsEl = $('#chips'); upEl = $('#upnext');
+      feedEl.addEventListener('click', function (e) {
+        if (e.target.closest('.rail')) { onRailClick(e); return; }
+        if (e.target.closest('.slide__embed')) { onEmbedClick(e); return; }
+        onFrameClick(e);
+      });
+      chipsEl.addEventListener('click', function (e) {
+        var c = e.target.closest('.chip');
+        if (!c || c.dataset.cat === cat) return;
+        cat = c.dataset.cat;
+        items = []; active = -1;        /* start the new list from its top */
+        render();
+        feedEl.focus({ preventScroll: true });
+      });
+      if (matchMedia('(pointer:fine)').matches) wheelStepper();
+    }
+
+    return {
+      init: init,
+      render: render,
+      step: step,
+      togglePlay: togglePlay,
+      toggleSound: function () { setSound(!soundOn); },
+      goTo: function (id, opts) {
+        var i = FC.indexOfId(items, id);
+        if (i < 0 && cat !== 'all') { cat = 'all'; items = []; active = -1; render(); i = FC.indexOfId(items, id); }
+        scrollToIndex(i < 0 ? 0 : i, opts && opts.instant);
+      },
+      setVisible: function (on) {
+        visible = on;
+        var sl = slides[active];
+        if (!sl) return;
+        if (on) play(sl); else { var v = vid(sl); if (v) v.pause(); }
+      },
+      hashForCurrent: function () { return items[active] ? '#v=' + items[active].id : ''; }
+    };
+  })();
+
+  /* ==========================================================================
+     REVEALS + NUMBERS
      ========================================================================== */
   var revealObserver;
   function observeReveals() {
@@ -926,9 +1392,18 @@
           var num = en.target.matches('[data-count]') ? en.target : $('[data-count]', en.target);
           if (num) countUp(num);
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     }
     $$('[data-reveal]:not(.is-in)').forEach(function (el) { revealObserver.observe(el); });
+  }
+
+  /* every time a tab opens, its cards rise in again */
+  function replayReveals(panel) {
+    if (reduced || !revealObserver) return;
+    $$('[data-reveal]', panel).forEach(function (el) {
+      el.classList.remove('is-in');
+      revealObserver.observe(el);
+    });
   }
 
   function countUp(el) {
@@ -946,183 +1421,78 @@
     })(start);
   }
 
+  /* ==========================================================================
+     CHROME — tabs, language, keyboard, magnetic buttons
+     ========================================================================== */
   function chrome() {
-    var nav = $('#nav'), progress = $('#progress'), fab = $('#fab');
-
-    var contactSec = $('#contact');
-
-    function onScroll() {
-      var y = scrollY;
-      nav.classList.toggle('is-stuck', y > 40);
-      /* Hide the floating button once the contact section is on screen — it
-         would otherwise sit on top of the form's own send button, and it is
-         redundant when the real call to action is already visible. */
-      if (fab) {
-        var atContact = contactSec &&
-          contactSec.getBoundingClientRect().top < innerHeight * 0.85;
-        fab.classList.toggle('is-in', y > 600 && !atContact);
-      }
-      var h = document.documentElement.scrollHeight - innerHeight;
-      progress.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
-
-      var current = '';
-      $$('main section[id]').forEach(function (sec) {
-        if (sec.getBoundingClientRect().top <= 140) current = sec.id;
-      });
-      $$('.nav__link').forEach(function (l) {
-        l.classList.toggle('is-active', l.getAttribute('href') === '#' + current);
-      });
-    }
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    /* burger */
-    var burger = $('#burger'), links = $('#navLinks');
-    burger.addEventListener('click', function () {
-      var open = links.classList.toggle('is-open');
-      burger.classList.toggle('is-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-    });
-    links.addEventListener('click', function (e) {
-      if (e.target.closest('.nav__link')) {
-        links.classList.remove('is-open');
-        burger.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-      }
+    $$('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { showTab(b.dataset.tab); });
     });
 
-    /* language */
     $$('.lang-toggle button').forEach(function (b) {
       b.addEventListener('click', function () { setLang(b.dataset.lang); });
     });
 
-    /* cursor */
-    var cur = $('#cursor'), curLabel = $('#cursorLabel');
-    if (cur && matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced) {
-      var cx = 0, cy = 0, tx = 0, ty = 0;
-      addEventListener('mousemove', function (e) {
-        tx = e.clientX; ty = e.clientY;
-        cur.classList.add('is-active');
-      }, { passive: true });
-      (function loop() {
-        cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
-        cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
-        requestAnimationFrame(loop);
-      })();
-      document.addEventListener('mouseover', function (e) {
-        var hot = e.target.closest('a,button,[data-cursor],.compare');
-        cur.classList.toggle('is-hover', !!hot);
-        curLabel.textContent = hot && hot.dataset.cursor ? hot.dataset.cursor : '';
-      });
-    }
-
-    /* magnetic buttons */
-    if (!reduced && matchMedia('(hover:hover)').matches) {
-      $$('.btn').forEach(function (b) {
-        b.addEventListener('mousemove', function (e) {
-          var r = b.getBoundingClientRect();
-          b.style.transform = 'translate(' + (e.clientX - r.left - r.width / 2) * 0.16 + 'px,' +
-                              ((e.clientY - r.top - r.height / 2) * 0.22 - 2) + 'px)';
-        });
-        b.addEventListener('mouseleave', function () { b.style.transform = ''; });
-      });
-    }
-  }
-
-  /* ---------- lightbox ---------- */
-  function lightbox() {
-    var lb = $('#lightbox'), inner = $('#lbInner'), close = $('#lbClose');
-
-    function embedURL(src) {
-      if (!isEmbedURL(src)) return null;
-      var yt = src.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
-      if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?autoplay=1&rel=0';
-      var vm = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-      if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
-      return null;
-    }
-
-    var lastFocus = null;
-
-    function open(src, ratio, opener) {
-      if (!src) return;
-      lastFocus = opener || document.activeElement;
-      var embed = embedURL(src);
-      inner.classList.toggle('is-vertical', ratio === '9/16');
-      inner.innerHTML = embed
-        ? '<iframe src="' + esc(embed) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
-        : '<video src="' + esc(src) + '" controls autoplay playsinline></video>';
-
-      /* The click IS a user gesture, so sound-on autoplay usually works — but
-         some browsers still refuse it. Falling back to muted keeps the video
-         playing instead of showing a dead frame; the flag tells them why. */
-      var vid = $('video', inner);
-      if (vid) {
-        var p = vid.play();
-        if (p) p.catch(function () {
-          vid.muted = true;
-          vid.play().catch(function () {});
-          inner.setAttribute('data-muted-hint', s('lb.muted'));
-          inner.classList.add('is-muted');
-        });
-        vid.addEventListener('volumechange', function () {
-          if (!vid.muted) inner.classList.remove('is-muted');
-        });
-      }
-      lb.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      /* the dialog is still visibility:hidden this frame, and hidden elements
-         cannot take focus — wait one frame or the keyboard stays outside. */
-      requestAnimationFrame(function () { close.focus(); });
-    }
-
-    function shut() {
-      if (!lb.classList.contains('is-open')) return;
-      lb.classList.remove('is-open');
-      inner.classList.remove('is-muted');
-      document.body.style.overflow = '';
-      setTimeout(function () { inner.innerHTML = ''; }, 400);
-      /* send the keyboard back where it came from, not to the top of the page */
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-      lastFocus = null;
-    }
-
     document.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-play]');
-      if (btn) { open(btn.dataset.play, btn.dataset.ratio, btn); return; }
-      if (e.target === lb) shut();
+      var link = e.target.closest('[data-tab-link]');
+      if (link) { e.preventDefault(); showTab(link.dataset.tabLink); return; }
+      var go = e.target.closest('[data-goto]');
+      if (go) {
+        showTab('home', { keepHash: true });
+        Feed.goTo(go.dataset.goto, { instant: true });
+      }
     });
-    close.addEventListener('click', shut);
+
+    addEventListener('hashchange', function () { applyHash(location.hash); });
 
     addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') { shut(); return; }
-      /* keep Tab inside the dialog while it is open */
-      if (e.key !== 'Tab') return;
-      var focusables = $$('button, [href], video, iframe, input, select, textarea', lb)
-        .filter(function (n) { return n.offsetParent !== null || n === close; });
-      if (!focusables.length) return;
-      var first = focusables[0], last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
-      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      if (currentTab !== 'home' || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement.tagName) && e.key === ' ') return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      var k = e.key.toLowerCase();
+      if (k === 'arrowdown' || k === 'j' || k === 'pagedown') { Feed.step(1); e.preventDefault(); }
+      else if (k === 'arrowup' || k === 'k' || k === 'pageup') { Feed.step(-1); e.preventDefault(); }
+      else if (k === ' ') { Feed.togglePlay(); e.preventDefault(); }
+      else if (k === 'm') { Feed.toggleSound(); }
     });
+
+    /* buttons lean towards the mouse */
+    if (!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      var mag = null;
+      document.addEventListener('mousemove', function (e) {
+        var b = e.target.closest ? e.target.closest('.btn') : null;
+        if (mag && mag !== b) mag.style.transform = '';
+        mag = b;
+        if (!b) return;
+        var r = b.getBoundingClientRect();
+        b.style.transform = 'translate(' + (e.clientX - r.left - r.width / 2) * 0.16 + 'px,' +
+                            ((e.clientY - r.top - r.height / 2) * 0.22 - 2) + 'px)';
+      }, { passive: true });
+    }
   }
 
   /* ---------- preloader ---------- */
   function preload() {
     var pre = $('#preloader'), bar = $('#preBar'), pct = $('#prePct');
-    var n = 0;
+    var n = 0, finished = false;
+    function done() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timer);
+      pre.classList.add('is-done');
+      /* the first video zooms in out of a blur */
+      var a = $('#app');
+      a.classList.add('is-intro');
+      setTimeout(function () { a.classList.remove('is-intro'); }, 1500);
+    }
     var timer = setInterval(function () {
-      n = Math.min(n + Math.random() * 18, 100);
+      n = Math.min(n + Math.random() * 22, 100);
       bar.style.width = n + '%';
       pct.textContent = Math.round(n) + '%';
-      if (n >= 100) {
-        clearInterval(timer);
-        setTimeout(function () { pre.classList.add('is-done'); }, 260);
-      }
-    }, 110);
+      if (n >= 100) setTimeout(done, 200);
+    }, 90);
     /* never trap the visitor if something stalls */
-    setTimeout(function () { clearInterval(timer); pre.classList.add('is-done'); }, 4000);
+    setTimeout(done, 3000);
   }
 
   /* ==========================================================================
@@ -1134,9 +1504,10 @@
     try { saved = localStorage.getItem('mm_lang'); } catch (e) {}
     lang = saved || (DATA.meta && DATA.meta.defaultLang) || 'en';
 
+    Feed.init();
     setLang(lang);
     chrome();
-    lightbox();
+    applyHash(location.hash);
     preload();
   }
 
