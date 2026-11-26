@@ -965,7 +965,8 @@
     var feedEl, chipsEl, upEl;
     var all = [], items = [], slides = [];
     var active = -1, cat = 'all';
-    var soundOn = false, visible = true;
+    var soundOn = false, visible = false;   /* showTab('home') turns this on */
+    var DOUBLE_TAP_MS = 280;
     var io = null, raf = 0;
     var tapTimer = 0, lastTap = { t: 0, x: 0, y: 0, slide: null };
 
@@ -1014,7 +1015,7 @@
           (x.kind === 'video' ? '<div class="slide__progress" aria-hidden="true"><i><b></b></i></div>' : '') +
         '</div>' +
         '<div class="rail">' +
-          '<a class="rail__me" data-wa href="#" aria-label="' + s('feed.hire') + '">' +
+          '<a class="rail__me" href="' + esc(waLink()) + '" target="_blank" rel="noopener noreferrer" aria-label="' + s('feed.hire') + '">' +
             '<span class="rail__avatar"><img src="' + esc(p.photo || p.avatar || 'assets/img/avatar.svg') + '" alt=""></span>' +
             '<span class="rail__plus">' + icon('plus') + '</span></a>' +
           '<button type="button" class="rail__btn" data-act="like" aria-pressed="false"><i>' + icon('heartF') + '</i><span>' + s('feed.like') + '</span></button>' +
@@ -1143,18 +1144,22 @@
       if (em) em.style.display = '';
     }
 
+    /* data diet: only this video and the next one may download — and only
+       while the feed is actually on screen */
+    function preloadAround(i) {
+      [i, i + 1].forEach(function (j) {
+        var v = vid(slides[j]);
+        if (v) v.preload = 'auto';
+      });
+    }
+
     function activate(i) {
       if (i === active || !slides[i]) return;
       stop(slides[active]);
       active = i;
       var sl = slides[i];
       sl.classList.add('is-active');
-      /* data diet: only this video and the next one may download */
-      slides.forEach(function (x, j) {
-        var v = vid(x);
-        if (v && (j === i || j === i + 1)) v.preload = 'auto';
-      });
-      if (visible) play(sl);
+      if (visible) { preloadAround(i); play(sl); }
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(tick);
       renderUpNext();
@@ -1278,7 +1283,7 @@
       if (!frame || e.target.closest('.slide__progress, .slide__embed, iframe')) return;
       var sl = frame.parentNode;
       var now = Date.now();
-      var dbl = lastTap.slide === sl && now - lastTap.t < 300 &&
+      var dbl = lastTap.slide === sl && now - lastTap.t < DOUBLE_TAP_MS &&
                 Math.abs(e.clientX - lastTap.x) < 40 && Math.abs(e.clientY - lastTap.y) < 40;
       lastTap = { t: now, x: e.clientX, y: e.clientY, slide: sl };
       clearTimeout(tapTimer);
@@ -1292,7 +1297,7 @@
       tapTimer = setTimeout(function () {         /* single tap */
         if (!soundOn && !reduced) setSound(true);
         else togglePlay();
-      }, 260);
+      }, DOUBLE_TAP_MS);
     }
 
     function onRailClick(e) {
@@ -1372,7 +1377,7 @@
         visible = on;
         var sl = slides[active];
         if (!sl) return;
-        if (on) play(sl); else { var v = vid(sl); if (v) v.pause(); }
+        if (on) { preloadAround(active); play(sl); } else { var v = vid(sl); if (v) v.pause(); }
       },
       hashForCurrent: function () { return items[active] ? '#v=' + items[active].id : ''; }
     };
