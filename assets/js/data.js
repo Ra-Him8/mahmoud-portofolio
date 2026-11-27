@@ -30,8 +30,8 @@ window.PORTFOLIO_DATA = {
     heroLine2: { en: "Stories out.",           ar: "قصة تطلع." },
 
     bio: {
-      en: "I'm Mahmoud — a video editor working with brands, creators and couples across Egypt and the Gulf. I care about one thing: the cut that makes someone stop scrolling. Pacing, sound design, and a colour grade that actually looks like it cost money.",
-      ar: "أنا محمود — مونتير بشتغل مع البراندات وصنّاع المحتوى والأفراح في مصر والخليج. بيهمني حاجة واحدة: الكات اللي يخلي الناس تقف عن السكرول. الإيقاع، والساوند ديزاين، وكولور جريدنج شكله فعلاً غالي."
+      en: "I’m Mahmoud, a video editor with 3 years of experience in Adobe Premiere Pro, After Effects, AI video creation, and motion graphics.",
+      ar: "أنا محمود، مونتير بخبرة ٣ سنين في Adobe Premiere Pro وAfter Effects، وصناعة فيديوهات بالذكاء الاصطناعي والموشن جرافيك."
     },
 
     location:  { en: "Cairo, Egypt · Working worldwide", ar: "القاهرة، مصر · بشتغل مع العالم كله" },
@@ -151,6 +151,7 @@ window.PORTFOLIO_DATA = {
      The 'id' must match the 'category' used above and in work items.  */
   categories: [
     { id: "all",        label: { en: "All",         ar: "الكل" } },
+    { id: "breakdowns", label: { en: "Before & after", ar: "قبل وبعد المونتاج" } },
     { id: "shortform",  label: { en: "Reels",       ar: "ريلز" } },
     { id: "commercial", label: { en: "Commercials", ar: "إعلانات" } },
     { id: "youtube",    label: { en: "YouTube",     ar: "يوتيوب" } }
@@ -161,7 +162,288 @@ window.PORTFOLIO_DATA = {
   /* ---------- 8. FULL PROJECTS / الشغل ----------
      src: an .mp4 in videos/  OR  a YouTube link  OR  a Vimeo link.
      ratio: "16/9" for wide, "9/16" for vertical reels, "1/1" for square. */
+  imports: [{"id": "reviewed-breakdowns-2026-11-27", "projects": ["breakdown-0", "breakdown-1", "breakdown-2", "breakdown-3", "breakdown-4", "breakdown-5", "breakdown-6", "breakdown-7", "breakdown-8"], "categories": ["breakdowns"]}],
+
   work: [
+{
+    "id": "breakdown-0",
+    "title": {
+        "en": "Kachix — Business Promo Breakdown",
+        "ar": "كاشيكس — قبل وبعد إعلان خدمات الأعمال"
+    },
+    "description": {
+        "en": "Voiceover-to-promo comparison with a presenter, Arabic captions, illustrated inserts and Kachix website branding.",
+        "ar": "مقارنة تحويل تعليق صوتي إلى إعلان، مع مقدمة أمام الكاميرا وكابشنز عربية ولقطات توضيحية وهوية موقع Kachix."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:21",
+    "src": "videos/web/kachix-business-promo-before-after.mp4",
+    "poster": "assets/img/poster-kachix-business-promo-before-after.jpg",
+    "tags": [
+        "Arabic Captions",
+        "Business Promo",
+        "Graphic Inserts"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 20.693,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 2.86,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-1",
+    "title": {
+        "en": "Kachix — Website Services Breakdown",
+        "ar": "كاشيكس — قبل وبعد إعلان خدمات المواقع"
+    },
+    "description": {
+        "en": "Voiceover-to-video comparison combining a presenter, product footage, website illustrations, Arabic text animation and branded graphics.",
+        "ar": "مقارنة تحويل تعليق صوتي إلى فيديو يجمع متحدثًا ولقطات منتجات ورسومات للمواقع ونصوصًا عربية متحركة وعناصر للبراند."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "1:00",
+    "src": "videos/web/kachix-website-promo-before-after.mp4",
+    "poster": "assets/img/poster-kachix-website-promo-before-after.jpg",
+    "tags": [
+        "Website Promo",
+        "Arabic Typography",
+        "Compositing"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 60.373,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 8.66,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-2",
+    "title": {
+        "en": "Brand Identity — Editing Breakdown",
+        "ar": "الهوية البصرية — قبل وبعد المونتاج"
+    },
+    "description": {
+        "en": "Side-by-side talking-head edit with Arabic captions, brand graphics, flag inserts and animated text cards.",
+        "ar": "مقارنة جنبًا إلى جنب لمونتاج حديث أمام الكاميرا، مع كابشنز عربية ورسومات للهوية البصرية وأعلام وكروت نصية متحركة."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:32",
+    "src": "videos/web/brand-identity-before-after.mp4",
+    "poster": "assets/img/poster-brand-identity-before-after.jpg",
+    "tags": [
+        "Arabic Captions",
+        "Brand Graphics",
+        "Text Animation"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 32.405,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 7.25,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-3",
+    "title": {
+        "en": "Small Business Services — Ad Breakdown",
+        "ar": "خدمات المشروعات الصغيرة — قبل وبعد الإعلان"
+    },
+    "description": {
+        "en": "Voiceover-to-video comparison combining Arabic typography, service footage and illustrations in an advertisement for business services.",
+        "ar": "مقارنة تحويل تعليق صوتي إلى إعلان لخدمات المشروعات، باستخدام نصوص عربية ولقطات للخدمات ورسوم توضيحية."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:49",
+    "src": "videos/web/small-business-ad-before-after.mp4",
+    "poster": "assets/img/poster-small-business-ad-before-after.jpg",
+    "tags": [
+        "Typography",
+        "Service Ad",
+        "Compositing"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 49.386,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 6.44,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-4",
+    "title": {
+        "en": "Business Strategy — Talking-Head Edit",
+        "ar": "استراتيجية المشاريع — مونتاج حديث أمام الكاميرا"
+    },
+    "description": {
+        "en": "Before-and-after presentation of a seated speaker with Arabic captions, graphic inserts, emphasis effects and brand end cards.",
+        "ar": "عرض قبل وبعد لمتحدث جالس، مع كابشنز عربية وعناصر جرافيك ومؤثرات للتأكيد وشاشات ختامية للبراند."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:35",
+    "src": "videos/web/business-strategy-before-after.mp4",
+    "poster": "assets/img/poster-business-strategy-before-after.jpg",
+    "tags": [
+        "Arabic Captions",
+        "Graphic Inserts",
+        "Talking Head"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 35.242,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 6.83,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-5",
+    "title": {
+        "en": "Appliance Repair — Ad Breakdown",
+        "ar": "صيانة الأجهزة — قبل وبعد الإعلان"
+    },
+    "description": {
+        "en": "Voiceover-to-ad presentation with Makkah and Madinah establishing shots, appliance-repair visuals, Arabic text and contact end cards.",
+        "ar": "عرض تحويل تعليق صوتي إلى إعلان، يتضمن لقطات لمكة والمدينة ومشاهد لصيانة الأجهزة ونصوصًا عربية وشاشات للتواصل."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:54",
+    "src": "videos/web/appliance-service-before-after.mp4",
+    "poster": "assets/img/poster-appliance-service-before-after.jpg",
+    "tags": [
+        "Service Ad",
+        "Arabic Typography",
+        "Compositing"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 54.058,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 6.92,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-6",
+    "title": {
+        "en": "Dental Smile — Motion Graphics Breakdown",
+        "ar": "ابتسامة الأسنان — عرض الموشن جرافيك"
+    },
+    "description": {
+        "en": "Dental imagery presented with animated measurement-style overlays, tooth labels, wireframe graphics and before-and-after portrait layouts. These are visual elements in the edit, not verified clinical measurements.",
+        "ar": "صور للأسنان مع طبقات جرافيك متحركة بأسلوب القياسات وتسميات للأسنان وشبكات خطية وتنسيقات صور قبل وبعد. هذه عناصر بصرية داخل المونتاج، وليست قياسات طبية موثقة."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:23",
+    "src": "videos/web/dental-smile-motion-graphics.mp4",
+    "poster": "assets/img/poster-dental-smile-motion-graphics.jpg",
+    "tags": [
+        "Motion Graphics",
+        "Dental Visuals",
+        "Compositing"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 22.57,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 4.43,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-7",
+    "title": {
+        "en": "Reaction Clip — Caption Breakdown",
+        "ar": "مقطع تفاعل — قبل وبعد الكابشنز"
+    },
+    "description": {
+        "en": "Stacked before-and-after comparison of a split-screen conversation with English captions, highlighted speaker frames and animated accents.",
+        "ar": "مقارنة قبل وبعد لمحادثة بشاشة مقسومة، مع كابشنز إنجليزية وإطارات تحدد المتحدث ولمسات جرافيك متحركة."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:15",
+    "src": "videos/web/reaction-captions-before-after.mp4",
+    "poster": "assets/img/poster-reaction-captions-before-after.jpg",
+    "tags": [
+        "English Captions",
+        "Split Screen",
+        "Animated Highlights"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 14.997,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 2.17,
+        "aspectRatio": "192:341"
+    }
+},
+{
+    "id": "breakdown-8",
+    "title": {
+        "en": "Dental Explainer — Editing Breakdown",
+        "ar": "شرح طبي للأسنان — قبل وبعد المونتاج"
+    },
+    "description": {
+        "en": "Side-by-side clinic talking-head comparison featuring Arabic captions, dental graphic inserts and supporting footage.",
+        "ar": "مقارنة جنبًا إلى جنب لحديث أمام الكاميرا داخل عيادة، مع كابشنز عربية وعناصر جرافيك للأسنان ولقطات توضيحية."
+    },
+    "category": "breakdowns",
+    "ratio": "9/16",
+    "duration": "0:56",
+    "src": "videos/web/dental-explainer-before-after.mp4",
+    "poster": "assets/img/poster-dental-explainer-before-after.jpg",
+    "tags": [
+        "Arabic Captions",
+        "Dental Explainer",
+        "Graphic Inserts"
+    ],
+    "specs": {
+        "width": 768,
+        "height": 1364,
+        "fps": 29.97,
+        "durationSeconds": 55.701,
+        "codec": "H.264",
+        "audioCodec": "aac",
+        "sizeMB": 4.47,
+        "aspectRatio": "192:341"
+    }
+},
     /* —— NEW: Your real reels —— */
     { id: "r1", title: { en: "Featured Reel #1", ar: "ريل مميز #١" },
       category: "shortform", ratio: "9/16", duration: "0:31",
@@ -284,8 +566,8 @@ window.PORTFOLIO_DATA = {
     show: true,
     heading: { en: "The person behind the timeline", ar: "الشخص اللي ورا الشغل" },
     body: {
-      en: "I started editing on a borrowed laptop in 2021 and never really stopped. Five years later I've cut everything from twelve-second product hooks to hour-long wedding films, and the lesson is always the same one: the edit is not about the footage you have, it's about the second you cut on.\n\nI work fast, I don't disappear mid-project, and I'd rather tell you an idea won't work than take your money and deliver something we both know is average.",
-      ar: "بدأت مونتاج على لابتوب مستعار سنة ٢٠٢١ ومبطلتش من ساعتها. بعد خمس سنين اشتغلت على كل حاجة، من هوك منتج مدته ١٢ ثانية لحد أفلام أفراح بالساعة، والدرس دايماً هو هو: المونتاج مش بتاع الفوتاج اللي معاك، ده بتاع الثانية اللي بتقطع فيها.\n\nبشتغل بسرعة، مبختفيش في نص المشروع، ويهمني أقولك إن فكرة مش هتنفع بدل ما آخد فلوسك وأسلمك حاجة احنا الاتنين عارفين إنها عادية."
+      en: "I have 3 years of experience in video editing, working with Adobe Premiere Pro and After Effects. My work includes AI video creation and motion graphics, combining editing and animation to bring ideas to life.",
+      ar: "عندي خبرة ٣ سنين في مونتاج الفيديو باستخدام Adobe Premiere Pro وAfter Effects. شغلي بيشمل صناعة فيديوهات بالذكاء الاصطناعي والموشن جرافيك، وبجمع بين المونتاج والتحريك عشان أحوّل الأفكار لفيديوهات."
     },
     highlights: [
       { en: "Replies within the hour, not the week", ar: "بيرد خلال ساعة، مش أسبوع" },

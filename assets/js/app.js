@@ -18,7 +18,12 @@
     var base = window.PORTFOLIO_DATA || {};
     try {
       var saved = localStorage.getItem('mm_portfolio_data');
-      if (saved) return FC.mergePosters(JSON.parse(saved), base);
+      if (saved) {
+        var merged = FC.mergePublishedAdditions(FC.mergePosters(JSON.parse(saved), base), base);
+        var updated = JSON.stringify(merged);
+        if (updated !== saved) { try { localStorage.setItem('mm_portfolio_data', updated); } catch (storageError) {} }
+        return merged;
+      }
     } catch (e) { /* corrupt save — fall back to the file */ }
     return base;
   }
@@ -1002,7 +1007,7 @@
       var tags = (x.tags || []).filter(Boolean);
       var noteSVG = icon('note', 'note');
 
-      return '<article class="slide' + (x.ratio === '16/9' ? ' is-wide' : '') + '" data-i="' + i +
+      return '<article class="slide' + (x.ratio === '16/9' ? ' is-wide' : '') + (x.specs ? ' is-reviewed' : '') + '" data-i="' + i +
              '" data-id="' + esc(x.id) + '" aria-label="' + title + '">' +
         '<div class="slide__frame">' +
           bg + media +
@@ -1013,6 +1018,9 @@
             '<div class="slide__who">@' + esc(t(p.short) || t(p.name)) +
               '<span class="slide__cat">' + esc(catLabel(x.category)) + '</span></div>' +
             '<h2 class="slide__title">' + title + '</h2>' +
+            (x.description || x.specs ? '<details class="slide__details"><summary>' + (lang === 'ar' ? 'تفاصيل الفيديو' : 'Video details') + '</summary>' +
+              '<p>' + esc(t(x.description)) + '</p>' +
+              (x.specs ? '<p dir="ltr">' + esc(x.specs.width + ' × ' + x.specs.height + ' / ' + x.specs.fps + ' fps / ' + x.specs.durationSeconds + ' s / ' + x.specs.codec + ' / ' + x.specs.sizeMB + ' MB') + '</p>' : '') + '</details>' : '') +
             (tags.length ? '<div class="slide__tags">' + tags.map(function (tg) {
               /* dir=auto: an English #Tag stays "#Tag" inside Arabic text, not "Tag#" */
               return '<span dir="auto">#' + esc(String(tg).replace(/\s+/g, '')) + '</span>';
@@ -1288,7 +1296,7 @@
     /* ---------- input ---------- */
     function onFrameClick(e) {
       var frame = e.target.closest('.slide__frame');
-      if (!frame || e.target.closest('.slide__progress, .slide__embed, iframe')) return;
+      if (!frame || e.target.closest('.slide__progress, .slide__embed, .slide__details, iframe')) return;
       var sl = frame.parentNode;
       var now = Date.now();
       var dbl = lastTap.slide === sl && now - lastTap.t < DOUBLE_TAP_MS &&

@@ -24,6 +24,8 @@
       category: x.category || 'all',
       ratio:    x.ratio || '9/16',
       duration: x.duration || '',
+      description: x.description || '',
+      specs: x.specs || null,
       tags:     (x.tags || []).slice(),
       kind:     isEmbedURL(x.src) ? 'embed' : 'video'
     };
@@ -74,6 +76,23 @@
     return out;
   }
 
+  function mergePublishedAdditions(saved, base) {
+    var out = JSON.parse(JSON.stringify(saved || {}));
+    var applied = out.appliedImports || (out.imports || []).map(function (batch) { return batch.id; });
+    (base.imports || []).forEach(function (batch) {
+      if (applied.indexOf(batch.id) !== -1) return;
+      [['work', 'projects'], ['categories', 'categories']].forEach(function (keys) {
+        var list = out[keys[0]] || (out[keys[0]] = []);
+        (base[keys[0]] || []).forEach(function (item) {
+          if ((batch[keys[1]] || []).indexOf(item.id) !== -1 && !list.some(function (x) { return x.id === item.id; })) list.push(JSON.parse(JSON.stringify(item)));
+        });
+      });
+      applied.push(batch.id);
+    });
+    out.appliedImports = applied;
+    return out;
+  }
+
   /* Old section anchors from the previous site still land in the right tab. */
   var HASH_TAB = {
     '': 'home', top: 'home', showreel: 'home', home: 'home',
@@ -98,6 +117,7 @@
   return {
     buildFeed: buildFeed,
     mergePosters: mergePosters,
+    mergePublishedAdditions: mergePublishedAdditions,
     parseHash: parseHash,
     indexOfId: indexOfId,
     isEmbedURL: isEmbedURL

@@ -11,7 +11,8 @@
   /* ---------- boot data ---------- */
   try {
     var saved = localStorage.getItem(KEY);
-    DATA = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(window.PORTFOLIO_DATA || {}));
+    DATA = saved ? window.FeedCore.mergePublishedAdditions(JSON.parse(saved), window.PORTFOLIO_DATA || {}) : JSON.parse(JSON.stringify(window.PORTFOLIO_DATA || {}));
+    if (saved) localStorage.setItem(KEY, JSON.stringify(DATA));
   } catch (e) {
     DATA = JSON.parse(JSON.stringify(window.PORTFOLIO_DATA || {}));
   }
@@ -516,6 +517,7 @@
         card.appendChild(preview);
         var body = el('div', 'library-body'); var title = el('h2'); title.textContent = titleOf(item, 'title'); body.appendChild(title);
         var meta = el('p'); meta.textContent = item.category + ' / ' + (item.ratio || '9/16'); body.appendChild(meta);
+        if (item.specs) { var specLine = el('p'); specLine.textContent = item.specs.width + ' × ' + item.specs.height + ' / ' + item.specs.fps + ' fps / ' + item.specs.durationSeconds + ' s'; body.appendChild(specLine); }
         var actions = el('div', 'library-actions');
         var edit = el('button', 'btn btn--sm', 'Edit video'); edit.type = 'button'; edit.setAttribute('aria-label', 'Edit ' + titleOf(item, 'title')); edit.onclick = function () { openEditor(item); }; actions.appendChild(edit);
         var del = el('button', 'btn btn--sm btn--warn', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', 'Delete ' + titleOf(item, 'title'));
@@ -540,6 +542,8 @@
       }
       var titleEn = field('Video title (English)', typeof draft.title === 'string' ? draft.title : draft.title.en, true);
       var titleAr = field('Video title (Arabic)', draft.title.ar); titleAr.dir = 'rtl';
+      var descEn = field('Description (English)', (draft.description || {}).en);
+      var descAr = field('Description (Arabic)', (draft.description || {}).ar); descAr.dir = 'rtl';
       var src = field('Video URL or path', draft.src, true); src.placeholder = 'https://… or videos/web/my-video.mp4';
       var poster = field('Thumbnail URL or path (optional)', draft.poster); poster.placeholder = 'assets/img/my-thumbnail.jpg';
       function select(label, options, value) {
@@ -559,6 +563,8 @@
         e.preventDefault();
         if (!titleEn.value.trim() || !window.VideoLibrary.validSource(src.value) || (poster.value.trim() && !window.VideoLibrary.validSource(poster.value))) { error.textContent = 'Enter a title and a valid http(s) link or relative file path. Temporary browser and computer file links cannot be saved.'; return; }
         draft.title = { en: titleEn.value.trim(), ar: titleAr.value.trim() }; draft.src = src.value.trim(); draft.poster = poster.value.trim();
+        draft.description = { en: descEn.value.trim(), ar: descAr.value.trim() };
+        if (item && item.src !== draft.src) draft.specs = null;
         draft.category = cat.value; draft.ratio = ratio.value; draft.duration = duration.value.trim(); draft.tags = tags.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
         if (item) {
           if (DATA.showreel && DATA.showreel.src === item.src) Object.assign(DATA.showreel, { src: draft.src, title: draft.title, poster: draft.poster, duration: draft.duration });

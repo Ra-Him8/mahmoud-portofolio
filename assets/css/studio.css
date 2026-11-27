@@ -101,3 +101,7 @@
 @media(min-width:1500px){.studio-intro{max-width:660px;margin-inline:auto}.studio-identity img{width:120px;height:130px}.studio-screening{max-width:760px;width:100%}}
 @media(max-width:480px){.grid{gap:14px}.tile__title{font-size:.9rem;inset-inline:12px}.tile__meta{inset-inline:12px}.studio-title{font-size:3.8rem}.studio-location{font-size:.8rem}.panel__inner{padding:32px 20px 60px}.profile__actions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.face-logo{animation:none!important}}
+.slide__details{pointer-events:auto;font-size:.8rem;max-width:46ch;margin-block:8px;background:#101919e8;border-radius:8px;padding:8px 12px;max-height:180px;overflow:auto}
+.slide.is-reviewed .slide__video{object-fit:contain}
+.slide__details summary{cursor:pointer;color:var(--aqua);font-weight:600}
+.slide__details p{margin-top:8px;line-height:1.6;color:var(--text)}
