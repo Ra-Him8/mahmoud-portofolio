@@ -953,9 +953,17 @@
     if (r.videoId) {
       showTab('home', { keepHash: true });
       Feed.goTo(r.videoId, { instant: true });
+      revealScreening();
       return;
     }
     showTab(r.tab || 'home');
+  }
+
+  function revealScreening() {
+    var screening = $('#screening');
+    if (screening && matchMedia('(max-width:767px)').matches) {
+      $('#panel-home').scrollTop = screening.offsetTop;
+    }
   }
 
   /* ==========================================================================
@@ -1445,6 +1453,7 @@
       if (go) {
         showTab('home', { keepHash: true });
         Feed.goTo(go.dataset.goto, { instant: true });
+        revealScreening();
       }
     });
 
@@ -1452,6 +1461,8 @@
 
     addEventListener('keydown', function (e) {
       if (currentTab !== 'home' || e.altKey || e.ctrlKey || e.metaKey) return;
+      var player = $('#screening');
+      if (player && player.getBoundingClientRect().top > innerHeight * .75) return;
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement.tagName) && e.key === ' ') return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
       var k = e.key.toLowerCase();

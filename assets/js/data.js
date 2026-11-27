@@ -35,11 +35,11 @@ window.PORTFOLIO_DATA = {
     },
 
     location:  { en: "Cairo, Egypt · Working worldwide", ar: "القاهرة، مصر · بشتغل مع العالم كله" },
-    avatar:    "assets/img/avatar.svg",
+    avatar:    "assets/img/mahmoud-face-logo.png",
 
     /* Your real photo. Clients hire people, not logos — put a face here.
        Drop a square JPG in assets/img/ and change this line.            */
-    photo:     "assets/img/avatar.svg",
+    photo:     "assets/img/mahmoud-face-logo.png",
 
     available:     true,
     availableText: { en: "Available for new projects", ar: "متاح لمشاريع جديدة" }

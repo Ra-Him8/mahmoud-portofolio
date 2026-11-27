@@ -11,6 +11,7 @@ description: Video editor and colorist based in Cairo, working worldwide.
 exclude:
   - admin.html
   - assets/js/admin.js
+  - assets/js/video-library.js
   - assets/css/admin.css
   - brand/
   - videos/COMPRESS-FOR-WEB.bat

@@ -4,29 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Control Panel — Mahmoud Mohamed</title>
+<title>Video dashboard — Mahmoud Mohamed</title>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css">
+<link rel="stylesheet" href="assets/css/admin.css?v=2">
 </head>
 <body>
 
 <div class="topbar">
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#14E0C8"/><stop offset="55%" stop-color="#FFB020"/><stop offset="100%" stop-color="#FF6A2B"/>
-      </linearGradient></defs>
-      <rect width="64" height="64" rx="14" fill="#14161F"/>
-      <path d="M14 45V19l9 13 9-13v26" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 45V19l12 13-12 13z" fill="url(#g)"/>
-      <line x1="35" y1="8" x2="35" y2="56" stroke="#F2F3F7" stroke-width="1.6" opacity=".55"/>
-      <circle cx="35" cy="32" r="3.2" fill="#F2F3F7"/>
-    </svg>
+    <img src="assets/img/mahmoud-face-logo.png" width="48" height="48" alt="Mahmoud Mohamed">
     <span>
-      <b>Control Panel</b>
+      <b>Portfolio studio</b>
       <small>لوحة التحكم</small>
     </span>
   </div>
@@ -107,7 +98,7 @@
   function boot() {
     var lock = document.getElementById('lock');
     if (lock) lock.remove();
-    ['assets/js/data.js', 'assets/js/admin.js'].reduce(function (chain, src) {
+    ['assets/js/data.js', 'assets/js/video-library.js', 'assets/js/admin.js'].reduce(function (chain, src) {
       return chain.then(function () {
         return new Promise(function (done, fail) {
           var t = document.createElement('script');

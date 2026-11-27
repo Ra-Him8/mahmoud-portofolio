@@ -477,3 +477,18 @@ body[dir="rtl"] .slide__music span{ animation-name:tickerRtl; }
   .slide .slide__caption > *,.slide .rail > *,.upnext__item{ opacity:1 !important; transform:none !important; }
   .note,.burst{ display:none !important; }
 }
+.logo__mark .face-logo{
+  width:100%; height:100%; object-fit:contain;
+  transform-origin:50% 85%;
+  animation:face-logo-breathe 5s ease-in-out infinite;
+}
+.profile__photo, .profile__photo img,
+.slide.is-playing .rail__avatar{ animation:none; }
+.profile__photo img{ object-fit:contain; }
+@keyframes face-logo-breathe{
+  0%,100%{ transform:translateY(0) rotate(0); }
+  50%{ transform:translateY(-2px) rotate(-2deg); }
+}
+@media (prefers-reduced-motion:reduce){
+  .logo__mark .face-logo{ animation:none; }
+}

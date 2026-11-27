@@ -364,7 +364,7 @@
     input.addEventListener('input', function () { obj[def.key] = input.value; save(); });
 
     var picker = el('input'); picker.type = 'file'; picker.hidden = true;
-    picker.accept = def.folder === 'videos' ? 'video/*,image/*' : 'image/*';
+    picker.accept = def.folder.indexOf('videos') === 0 ? 'video/*' : 'image/*';
     var btn = el('button', 'btn btn--sm', 'Browse'); btn.type = 'button';
 
     btn.addEventListener('click', function () { picker.click(); });
@@ -465,7 +465,116 @@
   /* ==========================================================================
      PANEL RENDERING
      ========================================================================== */
+  function orderedSections() {
+    return SCHEMA.filter(function (s) { return s.key === 'work'; }).concat(SCHEMA.filter(function (s) { return s.key !== 'work'; }));
+  }
+
+  function renderVideoLibrary(sec) {
+    if (!Array.isArray(DATA.work)) DATA.work = [];
+    var panel = el('section', 'panel video-library'); panel.id = 'p-work';
+    var head = el('div', 'library-head');
+    var intro = el('div'); intro.appendChild(el('h1', '', 'Your video library'));
+    intro.appendChild(el('p', 'panel__hint', 'Add your latest edit, update its details, or remove a video from your portfolio.'));
+    head.appendChild(intro);
+    var add = el('button', 'btn btn--go', SVG.plus + ' Add video'); add.type = 'button';
+    head.appendChild(add); panel.appendChild(head);
+    var toolbar = el('div', 'library-toolbar');
+    var search = el('input'); search.type = 'search'; search.placeholder = 'Search videos'; search.setAttribute('aria-label', 'Search videos');
+    var category = el('select'); category.setAttribute('aria-label', 'Filter videos by category');
+    var all = el('option'); all.value = ''; all.textContent = 'All categories'; category.appendChild(all);
+    (DATA.categories || []).filter(function (c) { return c.id !== 'all'; }).forEach(function (c) {
+      var option = el('option'); option.value = c.id; option.textContent = titleOf(c, 'label'); category.appendChild(option);
+    });
+    toolbar.appendChild(search); toolbar.appendChild(category); panel.appendChild(toolbar);
+    var count = el('p', 'library-count'); count.setAttribute('role', 'status'); panel.appendChild(count);
+    var undoBar = el('div', 'library-undo'); undoBar.hidden = true;
+    var undoText = el('span'); var undoButton = el('button', 'btn btn--sm', 'Undo delete'); undoButton.type = 'button';
+    undoBar.appendChild(undoText); undoBar.appendChild(undoButton); panel.appendChild(undoBar);
+    var deleted = null;
+    undoButton.addEventListener('click', function () {
+      window.VideoLibrary.restore(DATA, deleted); deleted = null; undoBar.hidden = true; save(); paint(); rebuildSide();
+    });
+    var grid = el('div', 'library-grid'); panel.appendChild(grid);
+    function paint() {
+      grid.replaceChildren();
+      var query = search.value.trim().toLowerCase();
+      var items = DATA.work.filter(function (item) {
+        return (!category.value || item.category === category.value) && (!query || JSON.stringify(item.title || '').toLowerCase().indexOf(query) !== -1);
+      });
+      count.textContent = items.length + ' of ' + DATA.work.length + ' videos';
+      if (!items.length) grid.appendChild(el('p', 'empty', DATA.work.length ? 'No matching videos. Try another search or category.' : 'Your next edit belongs here. Choose Add video to get started.'));
+      items.forEach(function (item) {
+        var card = el('article', 'library-card');
+        var preview = el('div', 'library-preview');
+        if (item.poster && window.VideoLibrary.validSource(item.poster)) {
+          var img = el('img'); img.src = item.poster; img.alt = ''; img.loading = 'lazy';
+          img.addEventListener('error', function () { img.remove(); }, { once: true }); preview.appendChild(img);
+        } else if (item.src && window.VideoLibrary.validSource(item.src) && !/(youtu\.be|youtube\.com|vimeo\.com)/i.test(item.src)) {
+          var video = el('video'); video.src = item.src + '#t=0.5'; video.muted = true; video.preload = 'metadata'; video.playsInline = true; preview.appendChild(video);
+        }
+        var badge = el('span', 'library-badge'); badge.textContent = DATA.showreel && DATA.showreel.src === item.src ? 'Featured video' : (item.duration || 'Video'); preview.appendChild(badge);
+        card.appendChild(preview);
+        var body = el('div', 'library-body'); var title = el('h2'); title.textContent = titleOf(item, 'title'); body.appendChild(title);
+        var meta = el('p'); meta.textContent = item.category + ' / ' + (item.ratio || '9/16'); body.appendChild(meta);
+        var actions = el('div', 'library-actions');
+        var edit = el('button', 'btn btn--sm', 'Edit video'); edit.type = 'button'; edit.setAttribute('aria-label', 'Edit ' + titleOf(item, 'title')); edit.onclick = function () { openEditor(item); }; actions.appendChild(edit);
+        var del = el('button', 'btn btn--sm btn--warn', 'Delete'); del.type = 'button'; del.setAttribute('aria-label', 'Delete ' + titleOf(item, 'title'));
+        del.onclick = function () {
+          deleted = window.VideoLibrary.remove(DATA, item.id);
+          undoText.textContent = 'Removed “' + titleOf(item, 'title') + '”.'; undoBar.hidden = false;
+          save(); paint(); rebuildSide();
+        }; actions.appendChild(del);
+        actions.appendChild(mkIconBtn(SVG.up, 'Move ' + titleOf(item, 'title') + ' earlier', function () { move(DATA.work, DATA.work.indexOf(item), -1); save(); paint(); }));
+        actions.appendChild(mkIconBtn(SVG.down, 'Move ' + titleOf(item, 'title') + ' later', function () { move(DATA.work, DATA.work.indexOf(item), 1); save(); paint(); }));
+        body.appendChild(actions); card.appendChild(body); grid.appendChild(card);
+      });
+    }
+    function openEditor(item) {
+      var draft = item ? JSON.parse(JSON.stringify(item)) : { id: 'w-' + crypto.randomUUID(), title: { en: '', ar: '' }, category: 'shortform', ratio: '9/16', src: '', poster: '', duration: '', tags: [] };
+      var dialog = el('dialog', 'video-dialog'); dialog.setAttribute('aria-labelledby', 'video-editor-title');
+      var form = el('form'); var title = el('h2', '', item ? 'Edit video' : 'Add video'); title.id = 'video-editor-title'; form.appendChild(title);
+      form.appendChild(el('p', 'panel__hint', 'Paste a hosted MP4, YouTube or Vimeo link. For a local clip, copy the file into videos/web/ and enter its path below.'));
+      var fields = el('div', 'grid grid--2');
+      function field(label, value, required) {
+        var wrap = el('label', 'f'); wrap.appendChild(el('span', '', label)); var input = el('input'); input.type = 'text'; input.value = value || ''; input.required = !!required; wrap.appendChild(input); fields.appendChild(wrap); return input;
+      }
+      var titleEn = field('Video title (English)', typeof draft.title === 'string' ? draft.title : draft.title.en, true);
+      var titleAr = field('Video title (Arabic)', draft.title.ar); titleAr.dir = 'rtl';
+      var src = field('Video URL or path', draft.src, true); src.placeholder = 'https://… or videos/web/my-video.mp4';
+      var poster = field('Thumbnail URL or path (optional)', draft.poster); poster.placeholder = 'assets/img/my-thumbnail.jpg';
+      function select(label, options, value) {
+        var wrap = el('label', 'f'); wrap.appendChild(el('span', '', label)); var input = el('select');
+        options.forEach(function (o) { var option = el('option'); option.value = o.value; option.textContent = o.label; input.appendChild(option); });
+        input.value = value; wrap.appendChild(input); fields.appendChild(wrap); return input;
+      }
+      var cat = select('Category', (DATA.categories || []).filter(function (c) { return c.id !== 'all'; }).map(function (c) { return { value: c.id, label: titleOf(c, 'label') }; }), draft.category);
+      var ratio = select('Video shape', ['9/16','16/9','1/1','4/5'].map(function (r) { return { value: r, label: r }; }), draft.ratio);
+      var duration = field('Duration (optional)', draft.duration); duration.placeholder = '0:30';
+      var tags = field('Tags, separated by commas', (draft.tags || []).join(', '));
+      form.appendChild(fields);
+      var error = el('p', 'library-error'); error.setAttribute('role', 'alert'); form.appendChild(error);
+      var actions = el('div', 'dialog-actions'); var cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button'; cancel.onclick = function () { dialog.close(); };
+      var submit = el('button', 'btn btn--go', 'Save video'); submit.type = 'submit'; actions.appendChild(cancel); actions.appendChild(submit); form.appendChild(actions);
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        if (!titleEn.value.trim() || !window.VideoLibrary.validSource(src.value) || (poster.value.trim() && !window.VideoLibrary.validSource(poster.value))) { error.textContent = 'Enter a title and a valid http(s) link or relative file path. Temporary browser and computer file links cannot be saved.'; return; }
+        draft.title = { en: titleEn.value.trim(), ar: titleAr.value.trim() }; draft.src = src.value.trim(); draft.poster = poster.value.trim();
+        draft.category = cat.value; draft.ratio = ratio.value; draft.duration = duration.value.trim(); draft.tags = tags.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+        if (item) {
+          if (DATA.showreel && DATA.showreel.src === item.src) Object.assign(DATA.showreel, { src: draft.src, title: draft.title, poster: draft.poster, duration: draft.duration });
+          DATA.work[DATA.work.indexOf(item)] = draft;
+        } else DATA.work.unshift(draft);
+        save(); paint(); rebuildSide(); dialog.close(); toast('Video saved in this browser. Export data.js to publish.');
+      };
+      dialog.appendChild(form); document.body.appendChild(dialog);
+      dialog.addEventListener('close', function () { dialog.remove(); add.focus(); }); dialog.showModal(); titleEn.focus();
+    }
+    add.onclick = function () { openEditor(null); }; search.oninput = paint; category.onchange = paint; paint();
+    return panel;
+  }
+
   function renderPanel(sec) {
+    if (sec.key === 'work') return renderVideoLibrary(sec);
     var panel = el('section', 'panel');
     panel.id = 'p-' + sec.key;
 
@@ -547,7 +656,7 @@
   function rebuildSide() {
     var side = $('#side');
     side.innerHTML = '';
-    SCHEMA.forEach(function (sec) {
+    orderedSections().forEach(function (sec) {
       var a = el('a');
       a.href = '#p-' + sec.key;
       a.appendChild(document.createTextNode(sec.label));
@@ -566,7 +675,7 @@
       '<span><b>Everything saves automatically</b> as you type, and your open preview tab updates live. ' +
       'When you are happy, press <b>Download data.js</b> and replace the file at ' +
       '<code>assets/js/data.js</code> — that makes it permanent for visitors.</span>'));
-    SCHEMA.forEach(function (sec) { main.appendChild(renderPanel(sec)); });
+    orderedSections().forEach(function (sec) { main.appendChild(renderPanel(sec)); });
     rebuildSide();
   }
 
