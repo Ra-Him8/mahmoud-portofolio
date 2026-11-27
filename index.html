@@ -41,21 +41,22 @@
 
 <link rel="stylesheet" href="assets/css/style.css?v=2">
 <link rel="stylesheet" href="assets/css/feed.css?v=4">
-<link rel="stylesheet" href="assets/css/studio.css?v=2">
+<link rel="stylesheet" href="assets/css/studio.css?v=3">
+<link rel="stylesheet" href="assets/css/motion.css?v=3">
 </head>
 
 <body dir="ltr">
+<header class="utility-bar">
+  <button type="button" class="utility-brand" data-logo-intro aria-label="Replay logo animation"><img src="assets/img/mahmoud-face-logo.png" width="36" height="40" alt=""><span data-bind="profile.short">Mahmoud</span></button>
+  <div class="lang-toggle" role="group" aria-label="Language / اللغة"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ar">عربي</button></div>
+</header>
 
-<!-- ---------- PRELOADER ---------- -->
-<div class="preloader" id="preloader">
-  <div class="preloader__inner">
-    <div class="logo__mark" style="width:64px;height:64px;border-radius:18px">
-      <img class="face-logo" src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed illustrated portrait" width="128" height="128">
-    </div>
-    <div class="preloader__bar"><i id="preBar"></i></div>
-    <div class="preloader__pct" id="prePct">0%</div>
-  </div>
-</div>
+<dialog class="brand-intro" id="brand-intro" aria-labelledby="intro-name">
+  <div class="brand-intro__light" aria-hidden="true"></div>
+  <img class="brand-intro__portrait" src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed illustrated portrait" width="1280" height="1280">
+  <div class="brand-intro__signature"><p data-bind="profile.role"></p><h2 id="intro-name" data-bind="profile.name"></h2></div>
+  <form method="dialog"><button class="brand-intro__skip" data-i18n="intro.skip" autofocus>Enter portfolio</button></form>
+</dialog>
 
 <!-- ---------- AMBIENT ---------- -->
 <div class="bg-fx" aria-hidden="true">
@@ -71,7 +72,7 @@
 
   <!-- ---------- SIDEBAR / TAB BAR ---------- -->
   <aside class="side">
-    <a href="#" class="logo side__logo" data-tab-link="home" aria-label="Home">
+    <button type="button" class="logo side__logo" data-logo-intro aria-label="Replay logo animation">
       <span class="logo__mark">
         <img class="face-logo" src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed illustrated portrait" width="128" height="128">
       </span>
@@ -79,7 +80,7 @@
         <span class="logo__name" data-bind="profile.name">Mahmoud Mohamed</span>
         <span class="logo__role" data-bind="profile.role">Video Editor</span>
       </span>
-    </a>
+    </button>
 
     <nav class="tabs" id="tabs" aria-label="Main">
       <button type="button" class="tab" data-tab="home"><i data-icon="home"></i><span data-i18n="tab.home">Home</span></button>
@@ -109,7 +110,7 @@
     <section class="panel panel--home" id="panel-home" data-panel="home" aria-label="Videos">
       <div class="studio-intro">
         <div class="studio-identity">
-          <img src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed" width="160" height="160">
+          <button type="button" class="portrait-replay" data-logo-intro aria-label="Replay logo animation"><img src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed" width="160" height="160"></button>
           <div><p data-bind="profile.name"></p><span data-bind="profile.role"></span></div>
         </div>
         <h1 class="studio-title"><span data-bind="profile.heroLine1"></span><span data-bind="profile.heroLine2"></span></h1>
@@ -122,9 +123,9 @@
       </div>
       <div class="studio-screening" id="screening">
       <header class="topbar">
-        <a href="#" class="logo topbar__logo" data-tab-link="me" aria-label="Profile">
+        <button type="button" class="logo topbar__logo" data-logo-intro aria-label="Replay logo animation">
           <span class="logo__mark"><img class="face-logo" src="assets/img/mahmoud-face-logo.png" alt="Mahmoud Mohamed illustrated portrait" width="128" height="128"></span>
-        </a>
+        </button>
         <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
         <div class="lang-toggle topbar__lang" role="group" aria-label="Language">
           <button type="button" data-lang="en" class="is-on">EN</button>
@@ -133,6 +134,12 @@
       </header>
       <div class="feed" id="feed" tabindex="-1"></div>
       <aside class="upnext" id="upnext" aria-label="Up next"></aside>
+      <div class="player-controls" role="group" aria-label="Video controls">
+        <button type="button" data-feed-step="-1" data-i18n="player.previous">Previous</button>
+        <button type="button" id="player-toggle" data-i18n="player.toggle">Play / pause</button>
+        <span id="player-position" dir="ltr" aria-live="polite"></span>
+        <button type="button" data-feed-step="1" data-i18n="player.next">Next</button>
+      </div>
       </div>
     </section>
 
@@ -240,6 +247,6 @@
 
 <script src="assets/js/data.js?v=3"></script>
 <script src="assets/js/feed-core.js?v=3"></script>
-<script src="assets/js/app.js?v=5"></script>
+<script src="assets/js/app.js?v=8"></script>
 </body>
 </html>
